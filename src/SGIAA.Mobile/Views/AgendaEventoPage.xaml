@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SGIAA.Mobile.ViewModels"
+             x:Class="SGIAA.Mobile.Views.AgendaEventoPage"
+             x:DataType="vm:AgendaEventoViewModel"
+             Title="Encontro">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Label Text="{Binding Titulo}" FontSize="22" FontAttributes="Bold" />
+
+            <Border Padding="14" StrokeThickness="1" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding DataFormatada}" FontAttributes="Bold" />
+                    <Label Text="{Binding HorarioFormatado}" />
+                    <Label Text="{Binding DuracaoTexto}" FontSize="12" />
+
+                    <BoxView HeightRequest="1" Margin="0,4" />
+
+                    <Label Text="{Binding Curso, StringFormat='Curso: {0}'}" />
+                    <Label Text="{Binding Turma, StringFormat='Turma: {0}'}" />
+                    <Label Text="{Binding Instrutor, StringFormat='Instrutor: {0}'}" />
+                    <Label Text="{Binding Ambiente, StringFormat='Ambiente: {0}'}" />
+                    <Label
+                        Text="{Binding SituacaoDescricao, StringFormat='Situação: {0}'}"
+                        TextColor="{Binding CorSituacao}"
+                        FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button
+                Text="Ver programação"
+                Clicked="OnVerProgramacaoClicked" />
+
+            <Label Text="{Binding Erro}" TextColor="Red" IsVisible="{Binding TemErro}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

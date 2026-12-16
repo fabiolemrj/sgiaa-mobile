@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SGIAA.Mobile.ViewModels"
+             x:Class="SGIAA.Mobile.Views.ProgramacoesPage"
+             x:DataType="vm:ProgramacoesViewModel"
+             Title="Programações">
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+        <VerticalStackLayout Grid.Row="0" Spacing="6">
+            <Button
+                Text="Atualizar programações"
+                Command="{Binding AtualizarCommand}"
+                IsEnabled="{Binding NaoEstaOcupado}" />
+            <Label Text="{Binding Erro}" TextColor="Red" IsVisible="{Binding TemErro}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+
+        <CollectionView
+            Grid.Row="1"
+            ItemsSource="{Binding Itens}"
+            SelectionMode="Single"
+            SelectionChanged="OnSelecaoAlterada">
+            <CollectionView.EmptyView>
+                <Label Text="Nenhuma programação cadastrada." HorizontalOptions="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProgramacaoItem">
+                    <Border Padding="12" Margin="0,0,0,8" StrokeThickness="1" StrokeShape="RoundRectangle 8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Titulo}" FontAttributes="Bold" />
+                            <Label Text="{Binding Periodo}" FontSize="12" />
+                            <Label Text="{Binding Dias}" FontSize="12" />
+                            <Label Text="{Binding Horario}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

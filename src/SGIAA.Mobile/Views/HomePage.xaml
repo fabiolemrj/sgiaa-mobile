@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SGIAA.Mobile.ViewModels"
+             x:Class="SGIAA.Mobile.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             Title="Início">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <Image
+                Source="logo.png"
+                HeightRequest="120"
+                Aspect="AspectFit"
+                HorizontalOptions="Center"
+                SemanticProperties.Description="Logo do SGIAA" />
+
+            <VerticalStackLayout Spacing="2">
+                <Label
+                    Text="SGIAA"
+                    FontSize="28"
+                    FontAttributes="Bold"
+                    HorizontalOptions="Center" />
+                <Label
+                    Text="Gestão de Instrutores e Agenda Acadêmica"
+                    FontSize="13"
+                    HorizontalOptions="Center"
+                    HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <Border Padding="16" StrokeThickness="1" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Saudacao}" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="{Binding EmailUsuario}" IsVisible="{Binding TemEmail}" FontSize="13" />
+                    <Label Text="{Binding DataAtual}" FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Acesso rápido" FontSize="18" FontAttributes="Bold" />
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Text="Agenda"
+                    Command="{Binding NavegarCommand}"
+                    CommandParameter="agenda" />
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Text="Programações"
+                    Command="{Binding NavegarCommand}"
+                    CommandParameter="programacoes" />
+                <Button
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Text="Instrutores"
+                    Command="{Binding NavegarCommand}"
+                    CommandParameter="instrutores" />
+                <Button
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Text="Turmas"
+                    Command="{Binding NavegarCommand}"
+                    CommandParameter="turmas" />
+                <Button
+                    Grid.Row="2"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    Text="Sobre o SGIAA"
+                    Command="{Binding NavegarCommand}"
+                    CommandParameter="sobre" />
+            </Grid>
+
+            <Label
+                Text="Use o menu para navegar entre os módulos. Programações abertas podem ser reorganizadas na Agenda."
+                FontSize="12"
+                HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

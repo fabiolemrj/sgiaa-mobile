@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SGIAA.Mobile.Views.AgendaFiltrosPage"
+             Title="Filtros">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label
+                    Text="Filtros da agenda"
+                    FontSize="20"
+                    FontAttributes="Bold"
+                    VerticalOptions="Center" />
+                <Button
+                    Grid.Column="1"
+                    Text="Cancelar"
+                    Clicked="OnCancelarClicked"
+                    Padding="10,8" />
+            </Grid>
+
+            <Label Text="Curso" FontAttributes="Bold" />
+            <Picker x:Name="CursoPicker" Title="Todos" />
+
+            <Label Text="Disciplina" FontAttributes="Bold" />
+            <Picker x:Name="DisciplinaPicker" Title="Todas" />
+
+            <Label Text="Instrutor" FontAttributes="Bold" />
+            <Picker x:Name="InstrutorPicker" Title="Todos" />
+
+            <Label Text="Turma" FontAttributes="Bold" />
+            <Picker x:Name="TurmaPicker" Title="Todas" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,12,0,0">
+                <Button
+                    Grid.Column="0"
+                    Text="Limpar filtros"
+                    Clicked="OnLimparClicked" />
+                <Button
+                    Grid.Column="1"
+                    Text="Aplicar filtros"
+                    Clicked="OnAplicarClicked" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

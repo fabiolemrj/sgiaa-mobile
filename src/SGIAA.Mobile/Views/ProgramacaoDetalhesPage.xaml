@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SGIAA.Mobile.ViewModels"
+             xmlns:models="clr-namespace:SGIAA.Mobile.Models"
+             x:Class="SGIAA.Mobile.Views.ProgramacaoDetalhesPage"
+             x:DataType="vm:ProgramacaoDetalhesViewModel"
+             Title="{Binding Titulo}">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12">
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <Label Text="{Binding Titulo}" FontSize="20" FontAttributes="Bold" />
+            <Label Text="{Binding Periodo}" />
+            <Label Text="{Binding Dias}" FontSize="12" />
+            <Label Text="{Binding Horario}" FontSize="12" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="1" Spacing="8">
+            <Button
+                Text="Reorganizar período"
+                Clicked="OnReorganizarClicked"
+                IsVisible="{Binding PodeReorganizar}"
+                IsEnabled="{Binding NaoEstaOcupado}" />
+            <Label Text="{Binding Erro}" TextColor="Red" IsVisible="{Binding TemErro}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="Encontros" FontAttributes="Bold" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Encontros}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="Nenhum encontro gerado para esta programação." HorizontalOptions="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Encontro">
+                    <Border Padding="12" Margin="0,0,0,8" StrokeThickness="1" StrokeShape="RoundRectangle 8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding DataFormatada}" FontAttributes="Bold" />
+                            <Label Text="{Binding HorarioFormatado}" />
+                            <Label Text="{Binding DuracaoTexto}" FontSize="12" />
+                            <Label Text="{Binding SituacaoDescricao}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

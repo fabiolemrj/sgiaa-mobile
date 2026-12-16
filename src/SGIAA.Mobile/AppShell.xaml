@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="SGIAA.Mobile.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="SGIAA"
+    FlyoutBehavior="Flyout">
+
+    <FlyoutItem Title="Início" Route="inicio">
+        <ShellContent x:Name="HomeContent" Title="Início" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Agenda" Route="agenda">
+        <ShellContent x:Name="AgendaContent" Title="Agenda" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Programações" Route="programacoes">
+        <ShellContent x:Name="ProgramacoesContent" Title="Programações" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Instrutores" Route="instrutores">
+        <ShellContent x:Name="InstrutoresContent" Title="Instrutores" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Turmas" Route="turmas">
+        <ShellContent x:Name="TurmasContent" Title="Turmas" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Sobre" Route="sobre">
+        <ShellContent x:Name="SobreContent" Title="Sobre" />
+    </FlyoutItem>
+
+    <MenuItem Text="Sair" Clicked="OnSairClicked" />
+</Shell>

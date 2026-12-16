@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SGIAA.Mobile.ViewModels"
+             x:Class="SGIAA.Mobile.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Entrar">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
+            <Image
+                Source="logo.png"
+                HeightRequest="140"
+                Aspect="AspectFit"
+                HorizontalOptions="Center"
+                SemanticProperties.Description="Logo do SGIAA" />
+            <Label Text="SGIAA" FontSize="32" FontAttributes="Bold" HorizontalOptions="Center" />
+            <Label
+                Text="Gestão de Instrutores e Agenda Acadêmica"
+                FontSize="14"
+                HorizontalOptions="Center"
+                HorizontalTextAlignment="Center" />
+
+            <Entry
+                Placeholder="E-mail"
+                Text="{Binding Email}"
+                Keyboard="Email"
+                ReturnType="Next" />
+            <Entry
+                Placeholder="Senha"
+                Text="{Binding Senha}"
+                IsPassword="True"
+                ReturnType="Done" />
+
+            <Label Text="{Binding Erro}" TextColor="Red" IsVisible="{Binding TemErro}" />
+
+            <Button
+                Text="Entrar"
+                Command="{Binding EntrarCommand}"
+                IsEnabled="{Binding NaoEstaOcupado}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
