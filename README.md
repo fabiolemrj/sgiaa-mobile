@@ -35,12 +35,11 @@ dotnet build src/SGIAA.Mobile/SGIAA.Mobile.csproj -f net10.0-android -c Debug
 
 ## Configuração da API
 
-A URL base da API é definida em `src/SGIAA.Mobile/Services/ApiConfig.cs`:
+A URL base da API é definida em `src/SGIAA.Mobile/Services/ApiConfig.cs` e aponta para a API publicada no Render:
 
-- Emulador Android: `http://10.0.2.2:5116/api/v1/`
-- Windows/iOS simulado: `http://localhost:5116/api/v1/`
+- `https://sgiaa-api.onrender.com/api/v1/`
 
-Para produção/homologação, apontar para a URL HTTPS pública da API (`https://sgiaa-api.onrender.com/api/v1/` ou domínio próprio). A definição de distribuição e URL de produção depende da decisão PT-08.
+Para desenvolvimento local contra a API na máquina, use `http://localhost:5116/api/v1/` (Windows/iOS) ou `http://10.0.2.2:5116/api/v1/` (emulador Android).
 
 ## Docker e deploy
 
