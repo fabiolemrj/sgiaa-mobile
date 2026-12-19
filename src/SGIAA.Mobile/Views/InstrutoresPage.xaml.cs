@@ -18,4 +18,9 @@ public partial class InstrutoresPage : ContentPage
         base.OnAppearing();
         await _viewModel.CarregarAsync();
     }
+
+    private async void OnFiltrosClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushModalAsync(new InstrutoresFiltrosPage(_viewModel));
+    }
 }

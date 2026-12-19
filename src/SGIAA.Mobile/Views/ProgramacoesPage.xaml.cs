@@ -23,6 +23,11 @@ public partial class ProgramacoesPage : ContentPage
         }
     }
 
+    private async void OnFiltrosClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushModalAsync(new ProgramacoesFiltrosPage(_viewModel));
+    }
+
     private async void OnSelecaoAlterada(object? sender, SelectionChangedEventArgs e)
     {
         if (e.CurrentSelection.FirstOrDefault() is not ProgramacaoItem item)

@@ -7,6 +7,27 @@
              Title="Programações">
     <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
         <VerticalStackLayout Grid.Row="0" Spacing="6">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Button
+                    Grid.Column="0"
+                    Text="Filtros"
+                    Clicked="OnFiltrosClicked"
+                    Padding="10,8"
+                    FontSize="12" />
+                <Label
+                    Grid.Column="1"
+                    Text="{Binding FiltrosResumo}"
+                    FontSize="12"
+                    VerticalOptions="Center"
+                    LineBreakMode="TailTruncation" />
+                <Button
+                    Grid.Column="2"
+                    Text="Limpar"
+                    Command="{Binding LimparFiltrosCommand}"
+                    IsVisible="{Binding TemFiltrosAtivos}"
+                    Padding="10,8"
+                    FontSize="12" />
+            </Grid>
             <Button
                 Text="Atualizar programações"
                 Command="{Binding AtualizarCommand}"
@@ -28,6 +49,7 @@
                     <Border Padding="12" Margin="0,0,0,8" StrokeThickness="1" StrokeShape="RoundRectangle 8">
                         <VerticalStackLayout Spacing="2">
                             <Label Text="{Binding Titulo}" FontAttributes="Bold" />
+                            <Label Text="{Binding InstrutorNome, StringFormat='Instrutor: {0}'}" FontSize="12" />
                             <Label Text="{Binding Periodo}" FontSize="12" />
                             <Label Text="{Binding Dias}" FontSize="12" />
                             <Label Text="{Binding Horario}" FontSize="12" />

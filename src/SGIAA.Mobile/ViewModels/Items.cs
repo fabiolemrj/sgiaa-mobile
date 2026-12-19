@@ -7,6 +7,7 @@ public sealed class ProgramacaoItem
     public required Programacao Programacao { get; init; }
     public required string DisciplinaNome { get; init; }
     public required string TurmaCodigo { get; init; }
+    public required string InstrutorNome { get; init; }
 
     public string Titulo => $"{DisciplinaNome} — Turma {TurmaCodigo}";
 
@@ -41,9 +42,11 @@ public sealed class ProgramacaoItem
 public sealed class TurmaItem
 {
     public required string Codigo { get; init; }
+    public required int CursoId { get; init; }
     public required string CursoNome { get; init; }
     public required string Periodo { get; init; }
     public required string AlunosTexto { get; init; }
+    public required int Situacao { get; init; }
     public required string SituacaoDescricao { get; init; }
 
     public string Titulo => $"{Codigo} — {CursoNome}";

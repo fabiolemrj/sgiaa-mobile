@@ -37,7 +37,7 @@
 
             <Label Text="Acesso rápido" FontSize="18" FontAttributes="Bold" />
 
-            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
                 <Button
                     Grid.Row="0"
                     Grid.Column="0"
@@ -62,13 +62,6 @@
                     Text="Turmas"
                     Command="{Binding NavegarCommand}"
                     CommandParameter="turmas" />
-                <Button
-                    Grid.Row="2"
-                    Grid.Column="0"
-                    Grid.ColumnSpan="2"
-                    Text="Sobre o SGIAA"
-                    Command="{Binding NavegarCommand}"
-                    CommandParameter="sobre" />
             </Grid>
 
             <Label

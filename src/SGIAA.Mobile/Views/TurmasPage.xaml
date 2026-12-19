@@ -7,6 +7,27 @@
              Title="Turmas">
     <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
         <VerticalStackLayout Grid.Row="0" Spacing="6">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Button
+                    Grid.Column="0"
+                    Text="Filtros"
+                    Clicked="OnFiltrosClicked"
+                    Padding="10,8"
+                    FontSize="12" />
+                <Label
+                    Grid.Column="1"
+                    Text="{Binding FiltrosResumo}"
+                    FontSize="12"
+                    VerticalOptions="Center"
+                    LineBreakMode="TailTruncation" />
+                <Button
+                    Grid.Column="2"
+                    Text="Limpar"
+                    Command="{Binding LimparFiltrosCommand}"
+                    IsVisible="{Binding TemFiltrosAtivos}"
+                    Padding="10,8"
+                    FontSize="12" />
+            </Grid>
             <Button
                 Text="Atualizar turmas"
                 Command="{Binding AtualizarCommand}"

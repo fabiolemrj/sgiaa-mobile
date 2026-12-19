@@ -59,7 +59,10 @@ public class AgendaEventoViewModel : BaseViewModel
                 : _item.DisciplinaNome!,
             TurmaCodigo = string.IsNullOrWhiteSpace(_item.TurmaCodigo)
                 ? $"#{programacao.TurmaId}"
-                : _item.TurmaCodigo!
+                : _item.TurmaCodigo!,
+            InstrutorNome = string.IsNullOrWhiteSpace(_item.InstrutorNome)
+                ? programacao.InstrutorId is int instrutorId ? $"#{instrutorId}" : "—"
+                : _item.InstrutorNome!
         };
     }
 

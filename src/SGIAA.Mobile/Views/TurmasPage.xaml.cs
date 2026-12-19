@@ -18,4 +18,9 @@ public partial class TurmasPage : ContentPage
         base.OnAppearing();
         await _viewModel.CarregarAsync();
     }
+
+    private async void OnFiltrosClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushModalAsync(new TurmasFiltrosPage(_viewModel));
+    }
 }
