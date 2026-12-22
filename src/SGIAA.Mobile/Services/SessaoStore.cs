@@ -13,6 +13,7 @@ public class SessaoStore
     private const string RefreshTokenKey = "sgiaa.refresh_token";
 
     private string? _accessToken;
+    private string? _refreshToken;
     private HashSet<string> _permissoes = new(StringComparer.Ordinal);
     private DateTime? _expiraEmUtc;
     private string? _nomeUsuario;
@@ -20,23 +21,29 @@ public class SessaoStore
 
     public string? AccessToken => _accessToken;
 
+    public string? RefreshToken => _refreshToken;
+
+    public bool PossuiRefreshToken => !string.IsNullOrWhiteSpace(_refreshToken);
+
     public string? NomeUsuario => _nomeUsuario;
 
     public string? EmailUsuario => _emailUsuario;
 
     public bool Autenticado => !string.IsNullOrWhiteSpace(_accessToken) && !TokenExpirado;
 
-    public bool TokenExpirado => _expiraEmUtc.HasValue && _expiraEmUtc.Value <= DateTime.UtcNow;
+    public bool TokenExpirado => !_expiraEmUtc.HasValue || _expiraEmUtc.Value <= DateTime.UtcNow;
 
     public async Task CarregarAsync()
     {
         _accessToken = await LerAsync(AccessTokenKey);
+        _refreshToken = await LerAsync(RefreshTokenKey);
         AtualizarPermissoes(_accessToken);
     }
 
     public async Task SalvarAsync(string accessToken, string refreshToken)
     {
         _accessToken = accessToken;
+        _refreshToken = refreshToken;
         AtualizarPermissoes(accessToken);
 
         await GravarAsync(AccessTokenKey, accessToken);
@@ -46,6 +53,7 @@ public class SessaoStore
     public async Task LimparAsync()
     {
         _accessToken = null;
+        _refreshToken = null;
         _permissoes = new HashSet<string>(StringComparer.Ordinal);
         _expiraEmUtc = null;
         _nomeUsuario = null;

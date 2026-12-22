@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using SGIAA.Mobile.Models;
 
 namespace SGIAA.Mobile.Services;
 
@@ -16,13 +17,17 @@ public class SessaoExpiradaException : Exception
 {
 }
 
-/// <summary>Cliente HTTP centralizado: Bearer token, tratamento de erros e expiração de sessão.</summary>
+/// <summary>
+/// Cliente HTTP centralizado: Bearer token, tratamento de erros, expiração de sessão e
+/// renovação automática via refresh token (deslogando quando a renovação não é possível).
+/// </summary>
 public class ApiClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly HttpClient _http;
     private readonly SessaoStore _sessao;
+    private readonly SemaphoreSlim _renovacaoLock = new(1, 1);
 
     public event Action? SessaoExpirada;
 
@@ -33,25 +38,185 @@ public class ApiClient
     }
 
     public Task<T> GetAsync<T>(string caminho, CancellationToken ct = default)
-        => EnviarAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, caminho), autenticado: true, ct);
+        => EnviarComRenovacaoAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, caminho), ct);
 
     public Task<T> PostAsync<T>(
         string caminho,
         object? corpo = null,
         bool autenticado = true,
         CancellationToken ct = default)
-    {
-        return EnviarAsync<T>(() => CriarPost(caminho, corpo), autenticado, ct);
-    }
+        => autenticado
+            ? EnviarComRenovacaoAsync<T>(() => CriarPost(caminho, corpo), ct)
+            : EnviarAnonimoAsync<T>(() => CriarPost(caminho, corpo), ct);
 
-    public async Task PostAsync(
+    public Task PostAsync(
         string caminho,
         object? corpo = null,
         bool autenticado = true,
         CancellationToken ct = default)
+        => autenticado
+            ? EnviarComRenovacaoSemConteudoAsync(() => CriarPost(caminho, corpo), ct)
+            : EnviarAnonimoSemConteudoAsync(() => CriarPost(caminho, corpo), ct);
+
+    /// <summary>
+    /// Tenta renovar a sessão com o refresh token armazenado.
+    /// Retorna false quando não há refresh token ou quando ele é recusado pela API.
+    /// </summary>
+    public Task<bool> RenovarSessaoAsync(CancellationToken ct = default)
+        => RenovarSessaoAsync(_sessao.AccessToken, ct);
+
+    private async Task<bool> RenovarSessaoAsync(string? tokenAnterior, CancellationToken ct)
     {
-        using var requisicao = CriarPost(caminho, corpo);
-        await EnviarSemConteudoAsync(requisicao, autenticado, ct);
+        await _renovacaoLock.WaitAsync(ct);
+        try
+        {
+            if (!string.IsNullOrEmpty(tokenAnterior)
+                && _sessao.AccessToken != tokenAnterior
+                && _sessao.Autenticado)
+            {
+                return true;
+            }
+
+            var refreshToken = _sessao.RefreshToken;
+            if (string.IsNullOrWhiteSpace(refreshToken))
+            {
+                return false;
+            }
+
+            try
+            {
+                var resposta = await EnviarAnonimoAsync<TokenResponse>(
+                    () => CriarPost("auth/refresh", new RefreshRequest(refreshToken)),
+                    ct);
+
+                if (string.IsNullOrWhiteSpace(resposta?.AccessToken)
+                    || string.IsNullOrWhiteSpace(resposta.RefreshToken))
+                {
+                    return false;
+                }
+
+                await _sessao.SalvarAsync(resposta.AccessToken, resposta.RefreshToken);
+                return _sessao.Autenticado;
+            }
+            catch (ApiException ex) when (ex.StatusCode == (int)HttpStatusCode.Unauthorized)
+            {
+                return false;
+            }
+        }
+        finally
+        {
+            _renovacaoLock.Release();
+        }
+    }
+
+    private async Task<T> EnviarComRenovacaoAsync<T>(
+        Func<HttpRequestMessage> criarRequisicao,
+        CancellationToken ct)
+    {
+        using var resposta = await ObterRespostaComRenovacaoAsync(criarRequisicao, ct);
+        return await LerRespostaAsync<T>(resposta, ct);
+    }
+
+    private async Task EnviarComRenovacaoSemConteudoAsync(
+        Func<HttpRequestMessage> criarRequisicao,
+        CancellationToken ct)
+    {
+        using var resposta = await ObterRespostaComRenovacaoAsync(criarRequisicao, ct);
+        await GarantirSucessoAsync(resposta);
+    }
+
+    private async Task<HttpResponseMessage> ObterRespostaComRenovacaoAsync(
+        Func<HttpRequestMessage> criarRequisicao,
+        CancellationToken ct)
+    {
+        await GarantirSessaoValidaAsync(ct);
+
+        var tokenUsado = _sessao.AccessToken;
+        var resposta = await EnviarHttpAsync(criarRequisicao, autenticado: true, ct);
+
+        if (resposta.StatusCode != HttpStatusCode.Unauthorized)
+        {
+            return resposta;
+        }
+
+        resposta.Dispose();
+
+        if (!await RenovarSessaoAsync(tokenUsado, ct))
+        {
+            await EncerrarSessaoExpiradaAsync();
+        }
+
+        var repetida = await EnviarHttpAsync(criarRequisicao, autenticado: true, ct);
+        if (repetida.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            repetida.Dispose();
+            await EncerrarSessaoExpiradaAsync();
+        }
+
+        return repetida;
+    }
+
+    private async Task GarantirSessaoValidaAsync(CancellationToken ct)
+    {
+        if (_sessao.Autenticado)
+        {
+            return;
+        }
+
+        if (_sessao.PossuiRefreshToken && await RenovarSessaoAsync(_sessao.AccessToken, ct))
+        {
+            return;
+        }
+
+        await EncerrarSessaoExpiradaAsync();
+    }
+
+    private async Task EncerrarSessaoExpiradaAsync()
+    {
+        await _sessao.LimparAsync();
+        SessaoExpirada?.Invoke();
+        throw new SessaoExpiradaException();
+    }
+
+    private async Task<T> EnviarAnonimoAsync<T>(
+        Func<HttpRequestMessage> criarRequisicao,
+        CancellationToken ct)
+    {
+        using var resposta = await EnviarHttpAsync(criarRequisicao, autenticado: false, ct);
+        return await LerRespostaAsync<T>(resposta, ct);
+    }
+
+    private async Task EnviarAnonimoSemConteudoAsync(
+        Func<HttpRequestMessage> criarRequisicao,
+        CancellationToken ct)
+    {
+        using var resposta = await EnviarHttpAsync(criarRequisicao, autenticado: false, ct);
+        await GarantirSucessoAsync(resposta);
+    }
+
+    private async Task<HttpResponseMessage> EnviarHttpAsync(
+        Func<HttpRequestMessage> criarRequisicao,
+        bool autenticado,
+        CancellationToken ct)
+    {
+        using var requisicao = criarRequisicao();
+        AplicarAutenticacao(requisicao, autenticado);
+        return await _http.SendAsync(requisicao, ct);
+    }
+
+    private static async Task<T> LerRespostaAsync<T>(
+        HttpResponseMessage resposta,
+        CancellationToken ct)
+    {
+        await GarantirSucessoAsync(resposta);
+
+        if (resposta.StatusCode == HttpStatusCode.NoContent)
+        {
+            return default!;
+        }
+
+        var resultado = await resposta.Content.ReadFromJsonAsync<T>(JsonOptions, ct);
+        return resultado!;
     }
 
     private static HttpRequestMessage CriarPost(string caminho, object? corpo)
@@ -65,37 +230,6 @@ public class ApiClient
         return requisicao;
     }
 
-    private async Task<T> EnviarAsync<T>(
-        Func<HttpRequestMessage> criarRequisicao,
-        bool autenticado,
-        CancellationToken ct)
-    {
-        using var requisicao = criarRequisicao();
-        AplicarAutenticacao(requisicao, autenticado);
-
-        using var resposta = await _http.SendAsync(requisicao, ct);
-        await GarantirSucessoAsync(resposta);
-
-        if (resposta.StatusCode == HttpStatusCode.NoContent)
-        {
-            return default!;
-        }
-
-        var resultado = await resposta.Content.ReadFromJsonAsync<T>(JsonOptions, ct);
-        return resultado!;
-    }
-
-    private async Task EnviarSemConteudoAsync(
-        HttpRequestMessage requisicao,
-        bool autenticado,
-        CancellationToken ct)
-    {
-        AplicarAutenticacao(requisicao, autenticado);
-
-        using var resposta = await _http.SendAsync(requisicao, ct);
-        await GarantirSucessoAsync(resposta);
-    }
-
     private void AplicarAutenticacao(HttpRequestMessage requisicao, bool autenticado)
     {
         if (autenticado && _sessao.AccessToken is { Length: > 0 } token)
@@ -104,15 +238,8 @@ public class ApiClient
         }
     }
 
-    private async Task GarantirSucessoAsync(HttpResponseMessage resposta)
+    private static async Task GarantirSucessoAsync(HttpResponseMessage resposta)
     {
-        if (resposta.StatusCode == HttpStatusCode.Unauthorized)
-        {
-            await _sessao.LimparAsync();
-            SessaoExpirada?.Invoke();
-            throw new SessaoExpiradaException();
-        }
-
         if (!resposta.IsSuccessStatusCode)
         {
             throw new ApiException((int)resposta.StatusCode, await LerMensagemErroAsync(resposta));

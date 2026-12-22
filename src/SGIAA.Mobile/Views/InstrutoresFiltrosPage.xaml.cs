@@ -13,6 +13,7 @@ public partial class InstrutoresFiltrosPage : ContentPage
 
         BuscaEntry.Text = viewModel.Busca;
         ConfigurarPicker(SituacaoPicker, viewModel.OpcoesSituacao, viewModel.SituacaoId);
+        ConfigurarPicker(DisciplinaPicker, viewModel.OpcoesDisciplinas, viewModel.DisciplinaId);
     }
 
     private static void ConfigurarPicker(Picker picker, IReadOnlyList<OpcaoFiltro> opcoes, int? idSelecionado)
@@ -26,7 +27,10 @@ public partial class InstrutoresFiltrosPage : ContentPage
 
     private async void OnAplicarClicked(object? sender, EventArgs e)
     {
-        _viewModel.AplicarFiltros(BuscaEntry.Text, ObterId(SituacaoPicker));
+        _viewModel.AplicarFiltros(
+            BuscaEntry.Text,
+            ObterId(SituacaoPicker),
+            ObterId(DisciplinaPicker));
         await Navigation.PopModalAsync();
     }
 

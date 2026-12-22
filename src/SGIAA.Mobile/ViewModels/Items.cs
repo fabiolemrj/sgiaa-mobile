@@ -39,6 +39,18 @@ public sealed class ProgramacaoItem
     };
 }
 
+public sealed class InstrutorItem
+{
+    public required Instrutor Instrutor { get; init; }
+    public required IReadOnlyList<int> DisciplinasAptas { get; init; }
+    public required string HabilitacoesResumo { get; init; }
+
+    public string NomeCompleto => Instrutor.NomeCompleto;
+    public string ContatoResumo => Instrutor.ContatoResumo;
+    public string? Escolaridade => Instrutor.Escolaridade;
+    public string SituacaoDescricao => Instrutor.SituacaoDescricao;
+}
+
 public sealed class TurmaItem
 {
     public required string Codigo { get; init; }

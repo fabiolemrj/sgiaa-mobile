@@ -50,7 +50,9 @@ public class LoginViewModel : BaseViewModel
 
     public async Task InitializeAsync()
     {
-        if (await _auth.TentarRestaurarSessaoAsync())
+        var autenticado = await ExecutarComResultadoAsync(() => _auth.TentarRestaurarSessaoAsync());
+
+        if (autenticado)
         {
             App.MostrarApp();
         }

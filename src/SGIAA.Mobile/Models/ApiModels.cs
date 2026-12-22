@@ -5,6 +5,8 @@ namespace SGIAA.Mobile.Models;
 
 public record LoginRequest(string Email, string Senha);
 
+public record RefreshRequest(string RefreshToken);
+
 public record TokenResponse(string AccessToken, string RefreshToken, DateTime ExpiraEm);
 
 public record AgendaItem(
@@ -133,8 +135,12 @@ public record Instrutor(
     string? EmailCorporativo,
     string? Escolaridade,
     bool PossuiCertificacoes,
-    int Situacao)
+    int Situacao,
+    List<int>? DisciplinasAptas = null)
 {
+    [JsonIgnore]
+    public IReadOnlyList<int> DisciplinasAptasIds => DisciplinasAptas ?? [];
+
     [JsonIgnore]
     public string ContatoResumo
     {

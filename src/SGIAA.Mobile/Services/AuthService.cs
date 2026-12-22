@@ -24,7 +24,19 @@ public class AuthService
     public async Task<bool> TentarRestaurarSessaoAsync()
     {
         await _sessao.CarregarAsync();
-        return _sessao.Autenticado;
+
+        if (_sessao.Autenticado)
+        {
+            return true;
+        }
+
+        if (_sessao.PossuiRefreshToken && await _api.RenovarSessaoAsync())
+        {
+            return true;
+        }
+
+        await _sessao.LimparAsync();
+        return false;
     }
 
     public async Task LoginAsync(string email, string senha)
@@ -35,6 +47,12 @@ public class AuthService
             autenticado: false);
 
         await _sessao.SalvarAsync(resposta.AccessToken, resposta.RefreshToken);
+
+        if (!_sessao.Autenticado)
+        {
+            await _sessao.LimparAsync();
+            throw new ApiException(401, "Token de acesso inválido.");
+        }
     }
 
     public Task LogoutAsync() => _sessao.LimparAsync();
