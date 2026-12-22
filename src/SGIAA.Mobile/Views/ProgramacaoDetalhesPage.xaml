@@ -37,6 +37,11 @@
                             <Label Text="{Binding HorarioFormatado}" />
                             <Label Text="{Binding DuracaoTexto}" FontSize="12" />
                             <Label Text="{Binding SituacaoDescricao}" FontSize="12" />
+                            <Label
+                                Text="{Binding OrigemDataTexto}"
+                                FontSize="12"
+                                TextColor="#6b21a8"
+                                IsVisible="{Binding Fixo}" />
                         </VerticalStackLayout>
                     </Border>
                 </DataTemplate>

@@ -41,7 +41,10 @@ public partial class ProgramacaoDetalhesPage : ContentPage
 
         if (!previa.Completa)
         {
-            var erros = string.Join("\n", previa.Erros.Concat(previa.Avisos));
+            var erros = string.Join("\n", previa.Erros
+                .Concat(previa.Programacoes.SelectMany(p => p.Erros))
+                .Concat(previa.Programacoes.SelectMany(p => p.Avisos))
+                .Distinct());
             await DisplayAlertAsync(
                 "Não é possível reorganizar",
                 string.IsNullOrWhiteSpace(erros) ? "A prévia retornou inconsistências." : erros,
@@ -49,15 +52,22 @@ public partial class ProgramacaoDetalhesPage : ContentPage
             return;
         }
 
-        var mensagem =
-            $"Encontros removidos: {previa.EncontrosRemovidos.Count}\n" +
-            $"Encontros criados: {previa.EncontrosCriados.Count}\n" +
-            $"Encontros realizados preservados: {previa.EncontrosRealizadosPreservados}";
-
-        if (previa.Avisos.Count > 0)
+        var linhas = previa.Programacoes.Select(programacao =>
         {
-            mensagem += "\n\nAvisos:\n" + string.Join("\n", previa.Avisos);
-        }
+            var linha =
+                $"Disciplina #{programacao.DisciplinaId} (programação #{programacao.ProgramacaoId})\n" +
+                $"  {programacao.EncontrosReorganizados.Count} encontro(s) a reorganizar · {programacao.EncontrosCriados.Count} a criar\n" +
+                $"  {programacao.EncontrosRealizadosPreservados} realizado(s), {programacao.EncontrosCanceladosPreservados} cancelado(s) e {programacao.EncontrosFixadosPreservados} fixado(s) preservado(s)\n" +
+                $"  Novo período: {FormatarData(programacao.DataInicial)} a {FormatarData(programacao.DataFinal)}";
+
+            return programacao.Avisos.Count > 0
+                ? linha + "\n  Avisos: " + string.Join("; ", programacao.Avisos)
+                : linha;
+        }).ToList();
+
+        var mensagem = linhas.Count == 0
+            ? "Nenhuma programação com encontros para reorganizar."
+            : string.Join("\n\n", linhas);
 
         var confirmar = await DisplayAlertAsync("Confirmar reorganização", mensagem, "Confirmar", "Cancelar");
         if (!confirmar)
@@ -68,11 +78,15 @@ public partial class ProgramacaoDetalhesPage : ContentPage
         var resultado = await _viewModel.ConfirmarReorganizacaoAsync();
         if (resultado is not null)
         {
-            await DisplayAlertAsync(
-                "Reorganização concluída",
-                $"Encontros removidos: {resultado.EncontrosRemovidos}\n" +
-                $"Encontros criados: {resultado.EncontrosCriados}",
-                "OK");
+            var resumo = resultado.Programacoes.Count == 0
+                ? "Nenhuma alteração realizada."
+                : string.Join("\n", resultado.Programacoes.Select(p =>
+                    $"Disciplina #{p.DisciplinaId}: {p.EncontrosReorganizados} reorganizado(s), {p.EncontrosCriados} criado(s)"));
+
+            await DisplayAlertAsync("Reorganização concluída", resumo, "OK");
         }
     }
+
+    private static string FormatarData(string data)
+        => DateTime.TryParse(data, out var valor) ? valor.ToString("dd/MM/yyyy") : data;
 }

@@ -83,7 +83,8 @@ public record Encontro(
     int DuracaoMinutos,
     int? InstrutorId,
     int? AmbienteId,
-    int Situacao)
+    int Situacao,
+    bool Fixo = false)
 {
     [JsonIgnore]
     public string DataFormatada => DateTime.TryParse(Data, out var data) ? data.ToString("dd/MM/yyyy") : Data;
@@ -93,6 +94,9 @@ public record Encontro(
 
     [JsonIgnore]
     public string DuracaoTexto => $"{DuracaoMinutos} min";
+
+    [JsonIgnore]
+    public string OrigemDataTexto => Fixo ? "Data fixada manualmente" : string.Empty;
 
     [JsonIgnore]
     public string SituacaoDescricao => Situacao switch
@@ -113,18 +117,38 @@ public record PreviaEncontroItem(
     string HoraFim,
     int DuracaoMinutos);
 
-public record PreviaReorganizacao(
+public record PreviaReorganizacaoProgramacao(
+    int ProgramacaoId,
+    int DisciplinaId,
     bool Completa,
-    List<Encontro> EncontrosRemovidos,
+    List<Encontro> EncontrosReorganizados,
     List<PreviaEncontroItem> EncontrosCriados,
     int EncontrosRealizadosPreservados,
+    int EncontrosCanceladosPreservados,
+    string DataInicial,
+    string DataFinal,
     List<string> Avisos,
+    List<string> Erros,
+    int EncontrosFixadosPreservados = 0);
+
+public record PreviaReorganizacao(
+    bool Completa,
+    List<PreviaReorganizacaoProgramacao> Programacoes,
     List<string> Erros);
+
+public record ReorganizacaoProgramacaoResultado(
+    int ProgramacaoId,
+    int DisciplinaId,
+    int EncontrosReorganizados,
+    int EncontrosCriados,
+    int EncontrosCanceladosPreservados,
+    string DataInicial,
+    string DataFinal,
+    int EncontrosFixadosPreservados = 0);
 
 public record ConfirmacaoReorganizacao(
     int ProgramacaoId,
-    int EncontrosRemovidos,
-    int EncontrosCriados);
+    List<ReorganizacaoProgramacaoResultado> Programacoes);
 
 public record Instrutor(
     int Id,
